@@ -4,7 +4,7 @@
 
 > Version CLI de [**ShyNet**](https://github.com/DoppazFirst/DoppazFirst.github.io/tree/main/projects/shynet), ton projet web (`wobnet` → `projects/shynet`). ShyNet : *« une messagerie où personne n'a d'identité — tout le monde devient un parfait inconnu. Anonyme par conception. Pas de comptes, pas d'historique, pas de pseudo permanent. »*
 
-Backend inchangé : **Firebase Realtime Database**. La CLI parle à la même base et respecte le **même modèle de données** que la version web : elle interopère avec les navigateurs ouverts sur ShyNet. Même logique d'identité, de couleur, de réponses, de commandes `/...`, de modération.
+Backend inchangé : **Firebase Realtime Database**. La CLI parle à la même base et respecte le **même modèle de données** que la version web, avec la même logique d'identité, de couleur, de réponses, de commandes `/...`, de modération : elle est **conçue pour interopérer** avec les navigateurs ouverts sur ShyNet. En pratique, la **lecture** live est vérifiée ; l'**écriture** et la **modération admin** dépendent des **règles de sécurité Firebase** du projet (non vérifiables sans droits d'écriture, et volontairement non testées contre la base live).
 
 ---
 
