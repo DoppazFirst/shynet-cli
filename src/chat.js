@@ -234,6 +234,7 @@ export async function startChat({ nick, color, ephemeral = false } = {}) {
       state.idToken = res.idToken;
       state.adminEmail = res.email || email;
       print(P('MODÉRATEUR ACTIVÉ', '#00ff00'));
+      restartStream(); // re-authentifie le flux temps réel
     } catch (err) {
       print(P(`Erreur : ${err.message}`, '#ff4444'));
     } finally {
@@ -391,6 +392,7 @@ export async function startChat({ nick, color, ephemeral = false } = {}) {
     if (cmd === '/logout') {
       state.isModo = false; state.idToken = null; state.adminEmail = null;
       print('Modération désactivée.');
+      restartStream(); // revient à un flux non authentifié
       updatePrompt();
       return true;
     }
@@ -445,12 +447,34 @@ export async function startChat({ nick, color, ephemeral = false } = {}) {
 
   // --- Boucle d'entrée (traitement SÉRIALISÉ : pas de course async) ---
   const controller = new AbortController();
+  let streamAbort = new AbortController(); // flux SSE séparé (re-auth après /login)
   let streaming = null;
   let lineQueue = Promise.resolve();
 
   function shutdown() {
     controller.abort();
+    streamAbort.abort();
     try { rl.close(); } catch { /* noop */ }
+  }
+
+  // --- Flux temps réel ---
+  function startStream() {
+    const sc = streamAbort;
+    streaming = stream('messages', {
+      auth: state.idToken || undefined,
+      signal: sc.signal,
+      onEvent: onFirebaseEvent,
+      onReconnect: () => { /* silencieux : reconnexion auto */ },
+    }).catch((err) => {
+      if (!sc.signal.aborted && !controller.signal.aborted) print(P(`Flux Firebase : ${err.message}`, '#ff4444'));
+    });
+  }
+
+  // Relancer le flux (comme le re-auth automatique des listeners Firebase web).
+  function restartStream() {
+    streamAbort.abort();
+    streamAbort = new AbortController();
+    startStream();
   }
 
   async function processLine(line) {
@@ -484,20 +508,13 @@ export async function startChat({ nick, color, ephemeral = false } = {}) {
   });
 
   rl.on('SIGINT', () => shutdown());
-  rl.on('close', () => { controller.abort(); });
+  rl.on('close', () => { controller.abort(); streamAbort.abort(); });
 
   // Message initial : signaler la connexion.
   print(dim('Connexion à Firebase…', { enabled: colorEnabled }));
 
   // Démarrage du streaming temps réel (tolérant aux pannes réseau).
-  streaming = stream('messages', {
-    auth: state.idToken || undefined,
-    signal: controller.signal,
-    onEvent: onFirebaseEvent,
-    onReconnect: () => { /* silencieux : reconnexion auto */ },
-  }).catch((err) => {
-    if (!controller.signal.aborted) print(P(`Flux Firebase : ${err.message}`, '#ff4444'));
-  });
+  startStream();
 
   updatePrompt();
 
@@ -507,6 +524,7 @@ export async function startChat({ nick, color, ephemeral = false } = {}) {
     controller.signal.addEventListener('abort', () => { try { rl.close(); } catch { /* noop */ } resolve(); }, { once: true });
   });
   controller.abort();
+  streamAbort.abort();
   try { await lineQueue; } catch { /* noop */ }
   try { await streaming; } catch { /* noop */ }
   print(dim('À bientôt. 👋', { enabled: colorEnabled }));
