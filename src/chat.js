@@ -168,19 +168,22 @@ export async function startChat({ nick, color, ephemeral = false } = {}) {
 
   function applyPatch(data) {
     const path = String(data?.path || '/');
-    const patch = data?.data || {};
+    const patch = data?.data;
     if (path === '/') {
-      for (const [k, v] of Object.entries(patch)) {
+      for (const [k, v] of Object.entries(patch || {})) {
         if (v === null) removeKnown(k);
-        else { /* mise à jour de champ silencieuse */ const cur = state.messages.get(k) || {}; state.messages.set(k, { ...cur, ...v }); state.known.add(k); }
+        else if (v && typeof v === 'object') { const cur = state.messages.get(k) || {}; state.messages.set(k, { ...cur, ...v }); state.known.add(k); }
       }
       return;
     }
     const key = keyFromPath(path);
     if (!key) return;
     if (patch === null) { removeKnown(key); return; }
-    const cur = state.messages.get(key) || {};
-    state.messages.set(key, { ...cur, ...patch });
+    // mise à jour de champ silencieuse ; on ne fusionne que des objets
+    if (patch && typeof patch === 'object') {
+      const cur = state.messages.get(key) || {};
+      state.messages.set(key, { ...cur, ...patch });
+    }
   }
 
   function onFirebaseEvent({ event, data }) {
