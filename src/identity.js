@@ -28,6 +28,7 @@ export async function loadIdentity({ persist = true } = {}) {
   return {
     id: typeof stored.id === 'string' && /^\d{1,4}$/.test(stored.id) ? stored.id : null,
     color: isValidColor(stored.color) ? stored.color : DEFAULT_COLOR,
+    lastFart: typeof stored.lastFart === 'number' ? stored.lastFart : 0,
   };
 }
 
@@ -37,6 +38,7 @@ export async function saveIdentity(identity, { persist = true } = {}) {
   const data = {
     id: identity.id ?? null,
     color: isValidColor(identity.color) ? identity.color : DEFAULT_COLOR,
+    lastFart: typeof identity.lastFart === 'number' ? identity.lastFart : 0,
   };
   const path = configPath();
   await mkdir(dirname(path), { recursive: true });

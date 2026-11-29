@@ -36,7 +36,7 @@ export async function startChat({ nick, color, ephemeral = false } = {}) {
     isModo: false,
     idToken: null,
     adminEmail: null,
-    lastFart: 0,
+    lastFart: persisted.lastFart || 0,
     known: new Set(),
     messages: new Map(),
     pendingConfirm: null,
@@ -219,7 +219,7 @@ export async function startChat({ nick, color, ephemeral = false } = {}) {
   // --- Persistance identité ---
   async function persist(s) {
     if (s.ephemeral) return;
-    try { await saveIdentity({ id: s.id, color: s.color }, { persist: true }); } catch { /* noop */ }
+    try { await saveIdentity({ id: s.id, color: s.color, lastFart: s.lastFart || 0 }, { persist: true }); } catch { /* noop */ }
   }
 
   // --- Admin ---
@@ -333,6 +333,7 @@ export async function startChat({ nick, color, ephemeral = false } = {}) {
         print(P(`Cooldown: ${Math.ceil((FART_COOLDOWN_MS - (now - state.lastFart)) / 1000)}s`, '#ff4444'));
       } else {
         state.lastFart = now;
+        await persist(state); // web : localStorage lastFartTime
         await sendMessage('vient de péter bruyamment... 💨', { isAction: true, specialType: 'fart' });
       }
       return true;
@@ -516,7 +517,7 @@ export async function oneShotSend(message, { nick, color, ephemeral = false } = 
   if (nick) { const s = sanitizeNumberInput(nick); if (s) id = s; }
   if (!id) { id = await generateUniqueId({}).catch(() => randomNumber()); }
   const msgColor = isValidColor(color) ? color : persisted.color || DEFAULT_COLOR;
-  if (!ephemeral) { try { await saveIdentity({ id, color: msgColor }, { persist: true }); } catch { /* noop */ } }
+  if (!ephemeral) { try { await saveIdentity({ id, color: msgColor, lastFart: persisted.lastFart || 0 }, { persist: true }); } catch { /* noop */ } }
 
   const res = await rtdbPush('messages', {
     text: String(message),

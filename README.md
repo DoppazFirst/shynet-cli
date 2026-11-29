@@ -136,7 +136,7 @@ Tu peux pointer `SHYNET_FIREBASE_DATABASE_URL` vers **ta propre** instance ShyNe
 
 ### Identité locale
 
-`~/.shynet-cli.json` : `{ "id": "4242", "color": "#ae00ff" }`. Ce n'est **pas** un secret ; `--ephemeral` ou `SHYNET_CONFIG` pour en changer. Rien d'autre (pas de mot de passe, pas de `idToken`) n'est écrit.
+`~/.shynet-cli.json` : `{ "id": "4242", "color": "#ae00ff", "lastFart": 1732890000000 }`. `lastFart` = cooldown `/fart` persisté (comme `localStorage.lastFartTime` web). Ce n'est **pas** un secret ; `--ephemeral` ou `SHYNET_CONFIG` pour en changer. Rien d'autre (pas de mot de passe, pas de `idToken`) n'est écrit.
 
 ## Modèle de données Firebase
 
