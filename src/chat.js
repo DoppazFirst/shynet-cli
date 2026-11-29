@@ -82,6 +82,13 @@ export async function startChat({ nick, color, ephemeral = false } = {}) {
     if (process.stdout.isTTY) rl.prompt(true);
   }
 
+  // readline a imprimé le message saisi + un saut de ligne : on remonte effacer la
+  // copie « message envoyé » pour ne pas l'afficher en double (la copie du chat reste).
+  function eraseSubmittedEcho() {
+    if (!process.stdout.isTTY) return;
+    process.stdout.write('\x1b[1A\x1b[2K\r');
+  }
+
   // --- En-tête ---
   const banner = [
     '',
@@ -504,6 +511,7 @@ export async function startChat({ nick, color, ephemeral = false } = {}) {
 
   rl.on('line', (line) => {
     if (state.consumingPassword) return; // la ligne est consommée par askPassword
+    eraseSubmittedEcho(); // efface la copie « message envoyé » (écho readline), on garde la copie du chat
     lineQueue = lineQueue.then(() => processLine(line)).catch((err) => print(P(`Erreur : ${err.message}`, '#ff4444')));
   });
 
