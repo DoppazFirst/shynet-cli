@@ -27,32 +27,57 @@ Backend inchangé : **Firebase Realtime Database**. La CLI parle à la même bas
 
 ## Installation
 
+**Zéro dépendance** : rien à `npm install`. **Node.js ≥ 18** requis.
+
+### Lancer sans rien installer
+
 ```bash
-# depuis les sources
 git clone https://github.com/DoppazFirst/shynet-cli.git
 cd shynet-cli
-npm link            # expose la commande `shynet`
-# ou : npm install -g .
+node bin/shynet.js --help
+node bin/shynet.js chat
 ```
 
-Aucun `npm install` de dépendances nécessaire.
+### Installer la commande `shynet`
+
+```bash
+git clone https://github.com/DoppazFirst/shynet-cli.git
+cd shynet-cli
+npm install -g . --prefix ~/.local
+```
+
+Puis, dans un **nouveau terminal** (ou `hash -r`) :
+
+```bash
+shynet --help
+shynet
+```
+
+- `--prefix ~/.local` installe dans `~/.local`, **sans droits root**, et la commande atterrit dans `~/.local/bin`. Assure-toi que `~/.local/bin` est dans `PATH`.
+- `npm link` nu échoue avec `EACCES` si le dossier système `/usr/lib/node_modules` n'est pas accessible. Alternatives : `sudo npm link`, ou `npm config set prefix ~/.local` puis `npm install -g .`.
+- Après avoir modifié les sources, relancer `npm install -g . --prefix ~/.local` pour mettre à jour.
+
+### Note shell **zsh**
+
+En **zsh interactif**, `#` n'est **pas** un commentaire par défaut : ne colle pas de lignes `# ...`, ou active `setopt interactivecomments`.
 
 ## Utilisation
 
 ```bash
-shynet                       # lance le chat temps réel (défaut : `shynet chat`)
+shynet
 shynet chat --nick 4242 --color '#ae00ff'
-shynet chat --ephemeral      # identité jetable, rien n'est écrit sur le disque
+shynet chat --ephemeral
 shynet chat --no-color
-
-# sous-commandes non interactives (scripts / pipes)
 shynet send "salut tout le monde" --nick 4242
 echo "depuis un pipe" | shynet send
-shynet history 30            # affiche les 30 derniers messages (lecture seule)
-
+shynet history 30
 shynet --help
 shynet --version
 ```
+
+- `shynet` lance le chat temps réel (défaut : `shynet chat`).
+- `--ephemeral` : identité jetable, rien n'est écrit sur le disque.
+- `send` / `history` : sous-commandes non interactives (scripts / pipes) ; `history` affiche les N derniers messages (lecture seule).
 
 ### Options
 
