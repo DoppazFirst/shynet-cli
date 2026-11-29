@@ -2,7 +2,7 @@
 
 **ShyNet en ligne de commande** — messagerie **anonyme en temps réel**, sans compte, sans inscription, sans pseudo permanent.
 
-> Version CLI de [**ShyNet**](https://github.com/DoppazFirst/DoppazFirst.github.io/tree/main/projects/shynet), ton projet web (`wobnet` → `projects/shynet`). ShyNet : *« une messagerie où personne n'a d'identité — tout le monde devient un parfait inconnu. Anonyme par conception. Pas de comptes, pas d'historique, pas de pseudo permanent. »*
+> Version CLI de [**ShyNet**](https://github.com/DoppazFirst/DoppazFirst.github.io/tree/main/projects/shynet). ShyNet : *« une messagerie où personne n'a d'identité — tout le monde devient un parfait inconnu. Anonyme par conception. Pas de comptes, pas d'historique, pas de pseudo permanent. »*
 
 Backend inchangé : **Firebase Realtime Database**. La CLI parle à la même base et respecte le **même modèle de données** que la version web, avec la même logique d'identité, de couleur, de réponses, de commandes `/...`, de modération : elle est **conçue pour interopérer** avec les navigateurs ouverts sur ShyNet. En pratique, la **lecture** live est vérifiée ; l'**écriture** et la **modération admin** dépendent des **règles de sécurité Firebase** du projet (non vérifiables sans droits d'écriture, et volontairement non testées contre la base live).
 
@@ -10,8 +10,8 @@ Backend inchangé : **Firebase Realtime Database**. La CLI parle à la même bas
 
 ## Fonctionnalités
 
-- **Anonymat total** : aucun compte ; chacun reçoit un **numéro aléatoire à 4 chiffres** (`n°1000`–`n°9999`, unique parmi les ~100 derniers messages), comme le web. Rien n'est stocké côté serveur à ton sujet.
-- **Identité locale optionnelle** : ton numéro + ta couleur sont gardés dans `~/.shynet-cli.json` (jamais un mot de passe). `--ephemeral` pour ne rien persister. `/nick` + `/color` pour changer à la volée.
+- **Anonymat total** : aucun compte ; chacun reçoit un **numéro aléatoire à 4 chiffres** (`n°1000`–`n°9999`, unique parmi les ~100 derniers messages), comme le web. Rien n'est stocké côté serveur à votre sujet.
+- **Identité locale optionnelle** : votre numéro + votre couleur sont gardés dans `~/.shynet-cli.json` (jamais un mot de passe). `--ephemeral` pour ne rien persister. `/nick` + `/color` pour changer à la volée.
 - **Temps réel** : streaming **Server-Sent Events** de Firebase (`child_added` / `child_removed` + patch), reconnexion automatique, chargement initial de l'historique.
 - **Couleur** : couleur `#RRGGBB` du pseudo rendue en **ANSI 24-bit**, si le terminal le supporte (`NO_COLOR` pour désactiver).
 - **`**gras**`** comme le web (`formatMessageText`), horodatage `HH:MM:SS`, clé du message affichée `[…]` pour la modération, indicateur `(moi)`, badge `[ADMIN]`.
@@ -53,7 +53,7 @@ shynet --help
 shynet
 ```
 
-- `--prefix ~/.local` installe dans `~/.local`, **sans droits root**, et la commande atterrit dans `~/.local/bin`. Assure-toi que `~/.local/bin` est dans `PATH`.
+- `--prefix ~/.local` installe dans `~/.local`, **sans droits root**, et la commande atterrit dans `~/.local/bin`. Assurez-vous que `~/.local/bin` est dans `PATH`.
 - `npm link` nu échoue avec `EACCES` si le dossier système `/usr/lib/node_modules` n'est pas accessible. Alternatives : `sudo npm link`, ou `npm config set prefix ~/.local` puis `npm install -g .`.
 - Après avoir modifié les sources, relancer `npm install -g . --prefix ~/.local` pour mettre à jour.
 
@@ -107,8 +107,8 @@ Une fois `shynet` lancé, `/help` liste tout. Envoyer un message = taper + Entr�
 | Commande | Effet |
 | --- | --- |
 | `/nick <num\|random>` | numéro à 4 chiffres (ou aléatoire non pris) — `Pris !` si déjà utilisé |
-| `/color <#RRGGBB>` | ta couleur (`#ae00ff` par défaut) |
-| `/whoami` | afficher ton identité |
+| `/color <#RRGGBB>` | votre couleur (`#ae00ff` par défaut) |
+| `/whoami` | afficher votre identité |
 
 ### Commandes fun (identiques au web)
 
@@ -157,7 +157,7 @@ Nécessite des droits **modérateur** sur Firebase Auth + règles RTDB qui autor
 | `SHYNET_CONFIG` | `~/.shynet-cli.json` | chemin du fichier d'identité |
 | `NO_COLOR` | *(non)* | désactiver les couleurs ANSI |
 
-Tu peux pointer `SHYNET_FIREBASE_DATABASE_URL` vers **ta propre** instance ShyNet Firebase ; la CLI reste compatible tant que le modèle `messages` est le même.
+Vous pouvez pointer `SHYNET_FIREBASE_DATABASE_URL` vers **votre propre** instance ShyNet Firebase ; la CLI reste compatible tant que le modèle `messages` est le même.
 
 ### Identité locale
 
@@ -205,7 +205,7 @@ npm test
 ## Sécurité & anonymat
 
 - L'anonymat dépend des **règles de sécurité Firebase** du projet. Ce projet web historique **expose** une clé API côté client et autorise la lecture/écriture publique du nœud `messages` ; **aucun contenu n'est anonymisé côté serveur** au-delà du numéro aléatoire. Voir [`script.js`](https://github.com/DoppazFirst/DoppazFirst.github.io/blob/main/projects/shynet/script.js) d'origine.
-- **Ne commite jamais** `SHYNET_FIREBASE_API_KEY`, `.env`, ni `~/.shynet-cli.json`.
+- **Ne committez jamais** `SHYNET_FIREBASE_API_KEY`, `.env`, ni `~/.shynet-cli.json`.
 - Texte d'autrui **assaini** avant affichage terminal.
 - `/calc` **sans `eval`**.
 - Mot de passe admin : saisi masqué, jamais persisté ni loggé ; `idToken` en mémoire pour la session uniquement.
