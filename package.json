@@ -1,0 +1,33 @@
+{
+  "name": "shynet-cli",
+  "version": "1.0.0",
+  "description": "ShyNet en ligne de commande : messagerie anonyme en temps réel sur Firebase, sans compte, sans pseudo, chaque numéro aléatoire à 4 chiffres.",
+  "type": "module",
+  "bin": {
+    "shynet": "bin/shynet.js"
+  },
+  "files": [
+    "bin",
+    "src"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node bin/shynet.js",
+    "test": "node --test test/"
+  },
+  "keywords": [
+    "shynet",
+    "chat",
+    "anonyme",
+    "cli",
+    "firebase",
+    "temps-réel"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DoppazFirst/shynet-cli.git"
+  }
+}
